@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#19141d"><title>Seline dotcom</title><meta name="description" content="Concert pianist at the Sydney Opera House, Durham Women in Tech president and computer science graduate. Seline’s corner of the internet."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23a9b9ca'/%3E%3Ctext x='7' y='30' font-size='32' font-family='sans-serif' font-weight='900'%3Es%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<body><a href="#content" class="skip">Skip navigation</a><header><a class="logo" href="#me" aria-label="Seline dotcom home"><b aria-hidden="true">✳</b> seline<span>.com</span></a><nav aria-label="Pages"><a href="#me">Me</a><a href="#work">My work</a><a href="#tools">Toolbox</a></nav></header>
+<main id="content" tabindex="-1">
+<section class="page" id="me" aria-label="Meet Seline">
+<div class="poster"><div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+<div class="stage">
+<button class="sticker piano" data-open="piano"><img alt="" src="art/keys.png"><span>Concert pianist<small>Sydney Opera House</small></span></button>
+<button class="sticker president" data-open="president"><img alt="" src="art/megaphone.png"><span>DUWiT president</span></button>
+<div class="headline"><h1>Seline</h1><button class="com" data-open="dotcom" aria-label="Why dotcom?">.com</button></div>
+<button class="sticker cs" data-open="science"><img alt="" src="art/terminal.png"><span>Computer science</span></button>
+<button class="sticker fundraising" data-open="fund"><img alt="" src="art/ticket.png"><span>Fundraiser</span></button>
+</div>
+<div class="caption"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Pick a sticker.</span><button id="remix" aria-label="Shuffle the sticker positions">⤨ Remix</button></div></div>
+</section>
+<section class="page index" id="work" aria-labelledby="work-title" hidden><div class="intro"><h2 id="work-title">My work<span>.</span></h2></div>
+<div class="work-proofs">
+<article class="work-proof raven-proof">
+  <header class="proof-head"><h3>Raven</h3><span>Algorithmic trading</span></header>
+  <p>How close can an algorithm get to the best possible trade?</p>
+  <figure class="bar-chart">
+    <figcaption>Exact matches to the best profit</figcaption>
+    <div class="bar-label"><span>Raven</span><strong>744 / 746</strong></div>
+    <div class="bar-track"><i style="width:99.73%"></i></div>
+    <div class="bar-label"><span>Rounded baseline</span><strong>241 / 746</strong></div>
+    <div class="bar-track secondary"><i style="width:32.31%"></i></div>
+  </figure>
+  <p>We can check the answer in a simulation by trying every allowed trade size. Across 746 profitable cases, Raven missed the maximum twice, by one token unit each time.</p>
+  <details class="plot-disclosure"><summary>Original benchmark plot</summary>
+    <figure><a href="art/raven-sizing.png" aria-label="Open the full-size Raven benchmark plot"><img src="art/raven-sizing.png" alt="Original Raven trade-sizing comparison plot" loading="lazy" width="1807" height="772"></a><figcaption>900 synthetic cases, including 154 with no profitable trade. Select the plot for full size.</figcaption></figure>
+  </details>
+</article>
+<article class="work-proof turnout-proof">
+  <header class="proof-head"><h3>Durham Women in Tech</h3><span>Society president</span></header>
+  <p class="metric-number">+35%<small>event turnout</small></p>
+  <figure class="turnout-chart"><figcaption>Attendance indexed to 100</figcaption>
+    <div class="bar-label"><span>Before</span><strong>100</strong></div><div class="bar-track secondary"><i style="width:74.07%"></i></div>
+    <div class="bar-label"><span>After</span><strong>135</strong></div><div class="bar-track"><i style="width:100%"></i></div>
+  </figure>
+  <p>I used targeted outreach and social campaigns to bring more students to events. I also worked with Jane Street and Accenture on sponsorship and raised 5,000 for DUWiT.</p>
+</article>
+<article class="work-proof market-proof">
+  <header class="proof-head"><h3>Market Desk</h3><span>Price modelling</span></header>
+  <div class="market-grid"><div><p class="metric-number">10/10<small>offline tests passed</small></p>
+    <p>Two prices can arrive in the same minute. Keeping the first gives the model one consistent observation per minute.</p></div>
+    <figure class="test-receipt"><figcaption>Same-minute storage test</figcaption>
+      <dl><div><dt>First quote</dt><dd>100</dd></div><div><dt>Second quote</dt><dd>200</dd></div><div><dt>Stored price</dt><dd>100 ✓</dd></div></dl>
+      <small>BTC-USD · test fixture</small>
+    </figure></div>
+</article></div>
+<details><summary><b>Lab demonstrator</b><em>Teaching</em></summary><div class="bodycopy">In the lab, I helped students work through practicals.</div></details>
+<details><summary><b>Open days</b><em>Speaking</em></summary><div class="bodycopy">I spoke with prospective students and answered questions about student life.</div></details>
+<details><summary><b>Dynamis</b><em>Design</em></summary><div class="bodycopy">A prototype for university enterprise teams. After a partner walkthrough, I proposed breaking a dashboard with 15 competencies into one question at a time.</div></details>
+
+</section>
+<section class="page toolbox" id="tools" aria-labelledby="tools-title" hidden><div class="intro"><h2 id="tools-title">Toolbox<span>.</span></h2></div>
+<div class="tool-layout"><div class="tool-buttons" aria-label="Choose a tool"><button data-tool="Rust" aria-controls="panel-Rust" aria-pressed="true">Rust</button><button data-tool="Python" aria-controls="panel-Python" aria-pressed="false">Python</button><button data-tool="SQLite" aria-controls="panel-SQLite" aria-pressed="false">SQLite</button><button data-tool="C" aria-controls="panel-C" aria-pressed="false">C</button></div><div class="tool-evidence">
+<article class="tool-paper" id="panel-Rust"><div class="paper-top"><span>Rust / Raven</span></div><h3>Same pools. Fewer calls.</h3>
+<div class="rpc-graphic" aria-label="30 network requests with Python and 3 with Rust"><div><b>Python · 30 requests</b><span class="requests thirty" aria-hidden="true"></span></div><div><b>Rust · 3 requests</b><span class="requests three" aria-hidden="true"></span></div></div>
+<p>Both collectors matched all 300 pools at Ethereum block 26,553,595. Batching reduced the network calls by 90% in this comparison.</p><figure class="code-print"><figcaption>src/data/snapshot.rs · lines 13–23</figcaption><pre><code>#[derive(Serialize, Deserialize)]
+pub(crate) struct Snapshot {
+    pub version: u8,
+    pub chain_id: u64,
+    pub block: u64,
+    pub hash: B256,
+    pub exchanges: Vec&lt;Exchange&gt;,
+    pub coverage: Coverage,
+    pub decimals: BTreeMap&lt;Address, Option&lt;u8&gt;&gt;,
+    pub pools: Vec&lt;Pool&gt;,
+}</code></pre></figure><p class="evidence-note">The snapshot structure keeps each pool tied to a specific block so the market can be replayed.</p></article>
+<article class="tool-paper" id="panel-Python" hidden><div class="paper-top"><span>Python / Raven</span></div><h3>One loop, three swaps.</h3>
+<ol class="swap-strip"><li><b>378</b> RED</li><li><b>363</b> BLUE</li><li><b>349</b> GREEN</li><li><b>420</b> RED</li></ol>
+<p>The simulated loop ended 42 red tokens ahead after pool fees, before gas. Each swap’s output becomes the next swap’s input.</p><figure class="code-print"><figcaption>raven/solver.py · lines 174–180</figcaption><pre><code>def quote(size):
+    if size not in evaluated:
+        amount = size
+        for hop in hops:
+            amount = hop.quote(amount)
+        evaluated[size] = amount
+    return evaluated[size]</code></pre></figure></article>
+<article class="tool-paper" id="panel-SQLite" hidden><div class="paper-top"><span>SQLite / Market Desk</span></div><h3>Two quotes. One row.</h3>
+<div class="record-strip"><span>Incoming prices <b>100 · 200</b></span><span>Saved price <b>100</b></span></div>
+<p>The product and minute form a unique key. When another price arrives in that minute, the database keeps the first. The offline test verifies this with two BTC-USD quotes.</p><figure class="code-print"><figcaption>main.py · lines 94–96</figcaption><pre><code>INSERT INTO market_history (product, bucket, timestamp, price)
+VALUES (?, ?, ?, ?)
+ON CONFLICT (product, bucket) DO NOTHING</code></pre></figure></article>
+<article class="tool-paper" id="panel-C" hidden><div class="paper-top"><span>C / Gravity modelling</span></div><h3>Distance changes the pull.</h3>
+<p>I modelled gravity in C. This interactive illustration shows how gravitational force changes with distance for two fixed masses.</p>
+<figure class="gravity-figure"><div class="orb-track" aria-hidden="true"><i></i><i id="moving-orb"></i></div>
+<label for="distance">Distance between masses <output id="distance-value" for="distance">1×</output></label>
+<input id="distance" type="range" min="1" max="4" step=".25" value="1">
+<figcaption>Relative force <strong id="force-value">100%</strong> of the starting force</figcaption></figure>
+</article></div></div></section>
+</main>
+<footer><span>selinewong-dotcom</span><div class="contacts" role="group" aria-label="Contact Seline">
+<a href="https://github.com/selinewong-dotcom">GitHub</a>
+<a href="https://www.linkedin.com/in/seline-wongso">LinkedIn</a>
+<a href="mailto:selinewongso@gmail.com">Email</a>
+</div></footer>
+<dialog aria-labelledby="story-title"><button class="close" type="button" aria-label="Close story">×</button><div class="story-icon" aria-hidden="true">✳</div><h2 id="story-title"></h2><p id="story-copy"></p><div id="story-extra"></div></dialog>
+</body></html>
