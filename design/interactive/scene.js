@@ -4,7 +4,7 @@ const ctx = canvas.getContext('2d');
 const placeButtons = [...document.querySelectorAll('[data-place]')];
 const dialog = document.querySelector('dialog');
 const panel = document.querySelector('#panel');
-const promptLine = document.querySelector('#prompt');
+const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const stops = [
   {x:-4,z:0,name:'Sydney Opera House',colour:'#a7b8c7'},
   {x:0,z:-4,name:'DUWiT president',colour:'#cea5af'},
@@ -12,9 +12,13 @@ const stops = [
   {x:4,z:0,name:'Fundraising',colour:'#a8b8a7'}
 ];
 const ink='#292937', ivory='#f2efe6';
-let yaw=Math.PI/4, scale, width, height, frame=0, previous=0;
-let dot={x:0,z:0}, target=null, drag=null;
-const held=new Set();
+const openingYaw = Math.PI / 4;
+let yaw = openingYaw, targetYaw = openingYaw;
+let scale, width, height, frame=0, previous=0;
+let pointer = null, touch = null, hovered = -1, focused = -1;
+let touchTap = -1;
+const lens = document.createElement('canvas');
+const lensContext = lens.getContext('2d');
 const geometry=[];
 function face(points,colour){geometry.push({points,colour});}
 function block(x,z,y,w,d,h,col){
@@ -78,41 +82,89 @@ function draw(){
       ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=colour;ctx.fill();ctx.strokeStyle=colour;ctx.lineWidth=.65;ctx.stroke();
     }};
   });
-  const [px,py,pd]=project(dot.x,.40,dot.z),radius=scale*.28;
-  layers.push({d:pd+.5,draw:()=>{
-    ctx.beginPath();ctx.ellipse(px,py+radius*1.03,radius*.95,radius*.28,0,0,Math.PI*2);ctx.fillStyle='#716c793e';ctx.fill();
-    const radial=ctx.createRadialGradient(px-radius*.3,py-radius*.4,0,px,py,radius);
-    radial.addColorStop(0,'#5a596a');radial.addColorStop(1,ink);
-    ctx.fillStyle=radial;ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
-    for(const a of [-.22,.28]){ctx.beginPath();ctx.ellipse(px+radius*a,py-radius*.1,Math.max(1.4,radius*.105),Math.max(2,radius*.16),0,0,Math.PI*2);ctx.fillStyle=ivory;ctx.fill();}
-  }});
   layers.sort((a,b)=>a.d-b.d).forEach(layer=>layer.draw());
   stops.forEach(({x,z},i)=>{
     const [sx,sy]=project(x,0,z);
     placeButtons[i].style.left=sx+'px';placeButtons[i].style.top=(sy+scale*1.06)+'px';
   });
-  const near=nearest();
-  promptLine.textContent=near===-1?'Move the dot.':'Enter · '+stops[near].name;
+  const active = hovered >= 0 ? hovered : focused;
+  if (active >= 0) drawLens(active);
+  canvas.style.cursor = hovered >= 0 ? 'pointer' : 'default';
 }
-function nearest(){return stops.findIndex(s=>Math.hypot(dot.x-s.x,dot.z-s.z)<1.42);}
-function schedule(){if(!frame)frame=requestAnimationFrame(step);}
-function step(time){
-  frame=0;
-  const dt=previous?Math.min((time-previous)/1000,.05):.016;
-  previous=time;
-  if(target){
-    const dx=target.x-dot.x,dz=target.z-dot.z,dist=Math.hypot(dx,dz),move=dt*12;
-    if(dist<=move){const id=target.id;dot={x:target.x,z:target.z};target=null;showStory(id);}
-    else {dot.x+=dx/dist*move;dot.z+=dz/dist*move;}
-  }else if(held.size){
-    const dx=Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft'));
-    const dz=Number(held.has('ArrowDown'))-Number(held.has('ArrowUp'));
-    const length=Math.hypot(dx,dz)||1;
-    dot.x=Math.max(-5.8,Math.min(5.8,dot.x+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*dt*4.2/length));
-    dot.z=Math.max(-5.8,Math.min(5.8,dot.z+(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*dt*4.2/length));
+
+function drawLens(index) {
+  const [x,y] = iconCenter(index);
+  const radius = Math.max(28, Math.min(88, scale * 1.52));
+  const ratio = canvas.width / width;
+  const size = Math.ceil(radius * 2 * ratio);
+  if (lens.width !== size || lens.height !== size) lens.width = lens.height = size;
+  lensContext.clearRect(0, 0, size, size);
+  lensContext.drawImage(canvas, (x-radius)*ratio, (y-radius)*ratio, 2*radius*ratio, 2*radius*ratio, 0, 0, size, size);
+  // Sample increasingly magnified discs towards the centre of the glass.
+  for (let ring = 24; ring > 0; ring--) {
+    const t = ring / 24;
+    const zoom = 1 + .9 * (1 - t*t);
+    const crop = size * t / zoom;
+    const edge = (size - crop) / 2;
+    const r = radius * t;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.clip();
+    ctx.drawImage(lens, edge, edge, crop, crop, x-r, y-r, 2*r, 2*r);
+    ctx.restore();
   }
+  ctx.beginPath();
+  ctx.arc(x,y,radius,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(110,92,138,.52)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x,y,radius-3,Math.PI*1.12,Math.PI*1.57);
+  ctx.strokeStyle = 'rgba(255,255,255,.88)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+}
+function iconCenter(i) {
+  return project(stops[i].x, .85, stops[i].z);
+}
+function onBoard({x,y}) {
+  const lateral = (x-width/2)/scale;
+  const depth = (y-height*.5)/(scale*.53);
+  return Math.abs(lateral*Math.cos(yaw)+depth*Math.sin(yaw)) <= 6.1 &&
+         Math.abs(depth*Math.cos(yaw)-lateral*Math.sin(yaw)) <= 6.1;
+}
+function iconAt(point) {
+  if (point.label >= 0) return point.label;
+  return stops.findIndex((_,i)=>{
+    const [x,y] = iconCenter(i);
+    return Math.hypot(point.x-x,point.y-y) <= Math.max(17,scale*1.08);
+  });
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(step);}
+function step(time) {
+  frame = 0;
+  const dt = previous ? Math.min((time-previous)/1000,.05) : .016;
+  previous = time;
+  let speed = 0;
+  if (pointer && !dialog.open) {
+    hovered = iconAt(pointer);
+    if (!onBoard(pointer) || hovered >= 0) targetYaw = yaw;
+    else if (!reduced.matches) {
+      const offset = (pointer.x-width/2)/(scale*6.1);
+      speed = Math.sign(offset)*Math.min(1,Math.max(0,Math.abs(offset)-.12))*1.35;
+    }
+  }
+  if (speed) targetYaw = clampYaw(targetYaw + speed*dt);
+  const turn = targetYaw-yaw;
+  const moving = Math.abs(turn) > .0002;
+  yaw = reduced.matches || !moving ? targetYaw : yaw + turn * -Math.expm1(-24*dt);
   draw();
-  if(target||held.size)schedule();else previous=0;
+  if (moving || (speed && targetYaw !== clampYaw(targetYaw + speed*dt))) schedule();
+  else previous = 0;
+}
+function clampYaw(angle) {
+  return Math.max(openingYaw-Math.PI,Math.min(openingYaw+Math.PI,angle));
 }
 function resize(){
   width=world.clientWidth;height=world.clientHeight;scale=Math.min((width-18)/18,height/11.2);
@@ -120,41 +172,64 @@ function resize(){
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();
 }
 new ResizeObserver(resize).observe(world);
-const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-function visit(i){
-  const s=stops[i];target={id:i,x:s.x*.78,z:s.z*.78};
-  if(reduced.matches){dot={x:target.x,z:target.z};target=null;showStory(i);draw();}else schedule();
+function stopHover() {
+  pointer = null;
+  hovered = -1;
+  targetYaw = yaw;
+  schedule();
 }
-placeButtons.forEach((button,i)=>button.addEventListener('click',()=>visit(i)));
-const deckButton=document.querySelector('#deck');
-let deck=[];
-deckButton.addEventListener('click',()=>{
-  if(target)return;
-  if(!deck.length)deck=stops.map((_,index)=>index);
-  const [place]=deck.splice(Math.floor(Math.random()*deck.length),1);
-  visit(place);
+function localPoint(event) {
+  const rect = world.getBoundingClientRect();
+  const button = event.target.closest('[data-place]');
+  return {x:event.clientX-rect.left, y:event.clientY-rect.top, label:button ? Number(button.dataset.place) : -1};
+}
+placeButtons.forEach((button,i)=>{
+  button.addEventListener('click',()=>showStory(i));
+  button.addEventListener('focus',()=>{if(button.matches(':focus-visible')) {focused=i;schedule();}});
+  button.addEventListener('blur',()=>{focused=-1;schedule();});
 });
-world.addEventListener('keydown',e=>{
-  if(!e.key.startsWith('Arrow')&&!(e.key==='Enter'&&e.target===world))return;
-  e.preventDefault();
-  if(e.key==='Enter'){const i=nearest();if(i!==-1)showStory(i);return;}
-  target=null;held.add(e.key);schedule();
+world.addEventListener('pointermove',event=>{
+  if (!event.isPrimary || dialog.open) return;
+  const point = localPoint(event);
+  if (event.pointerType === 'touch') {
+    if (!touch || event.pointerId !== touch.id) return;
+    if (Math.abs(point.x-touch.startX)>6) touchTap=-1;
+    targetYaw = clampYaw(targetYaw + (point.x-touch.x)*Math.PI/Math.min(width*.75,560));
+    touch.x = point.x;
+    if (touchTap < 0) hovered = -1;
+  } else {
+    focused = -1;
+    if (!onBoard(point) && point.label<0) {stopHover(); return;}
+    pointer = point;
+    hovered = iconAt(point);
+    if (hovered>=0) targetYaw=yaw;
+  }
+  schedule();
 });
-window.addEventListener('keyup',e=>held.delete(e.key));
-window.addEventListener('blur',()=>held.clear());
-world.addEventListener('pointerdown',e=>{
-  if(e.target!==canvas)return;
-  world.focus({preventScroll:true});drag={x:e.clientX,yaw};canvas.setPointerCapture(e.pointerId);
+world.addEventListener('pointerleave',stopHover);
+window.addEventListener('blur',stopHover);
+canvas.addEventListener('pointerdown',event=>{
+  if (!event.isPrimary || event.pointerType!=='touch') return;
+  const point = localPoint(event);
+  if (!onBoard(point)) return;
+  touch = {id:event.pointerId,x:point.x,startX:point.x};
+  touchTap = hovered = iconAt(point);
+  canvas.setPointerCapture(event.pointerId);
+  schedule();
 });
-canvas.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  yaw=Math.max(.36,Math.min(1.21,drag.yaw+(e.clientX-drag.x)*.004));draw();
+canvas.addEventListener('pointerup',event=>{
+  if(event.pointerType==='touch' && touch && touchTap>=0) showStory(touchTap);
 });
-canvas.addEventListener('lostpointercapture',()=>{drag=null;});
+canvas.addEventListener('lostpointercapture',()=>{touch=null;touchTap=-1;stopHover();});
+canvas.addEventListener('click',event=>{
+  if (event.pointerType==='touch' || dialog.open) return;
+  const i=iconAt(localPoint(event));
+  if(i>=0)showStory(i);
+});
 function add(tag,copy,cls){
   const el=document.createElement(tag);el.textContent=copy;if(cls)el.className=cls;panel.append(el);return el;
 }
-function resetPanel(){target=null;held.clear();panel.replaceChildren();}
+function resetPanel(){stopHover();panel.replaceChildren();}
 function showStory(i){
   resetPanel();add('h2',stops[i].name).id='story';
   if(i===0){
@@ -165,6 +240,8 @@ function showStory(i){
     });
   }else if(i===1){add('p','As president of Durham Women in Tech, I worked with Jane Street and Accenture on sponsorship. Event turnout grew by 35%.');}
   else if(i===2){
+    const research = add('a','Explore my deepfake detection research ↗','text-link');
+    research.href = 'research/';
     add('p','Follow Raven’s first simulated trade.');const amounts=['378 RED','363 BLUE','349 GREEN','420 RED'];
     const output=add('output',amounts[0],'trade'),b=add('button','Make the first swap','action');let n=0;
     b.onclick=()=>{n=(n+1)%4;output.textContent=amounts[n];b.textContent=['Make the first swap','Make the second swap','Make the last swap','Replay · gain of 42 RED'][n];};
@@ -177,5 +254,32 @@ function playTone(hz){
   audio ||= new Context();audio.resume().catch(()=>{});const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
   osc.type='triangle';osc.frequency.value=hz;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.14,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+.72);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.75);osc.onended=()=>{osc.disconnect();gain.disconnect();};
 }
-document.querySelector('#journey').onclick=()=>{resetPanel();panel.append(document.querySelector('#timeline').content.cloneNode(true));dialog.showModal();};
 dialog.querySelector('.close').onclick=()=>dialog.close();
+
+const scrollStory = document.querySelector('.scroll-story');
+const contents = document.querySelector('.contents');
+const pinnedScene = document.querySelector('.pinned-scene');
+let scrollFrame = 0;
+
+function paintScroll() {
+  scrollFrame = 0;
+  const travel = scrollStory.offsetHeight - pinnedScene.clientHeight;
+  const progress = Math.max(0, Math.min(1, -scrollStory.getBoundingClientRect().top / Math.max(1, travel)));
+  // Finish before the sticky scene releases, leaving room to read or select a title.
+  const blend = Math.min(1, progress / .82);
+  const mix = reduced.matches ? Number(blend >= .5) : blend * blend * (3 - 2 * blend);
+  world.style.opacity = String(1 - mix);
+  contents.style.opacity = String(mix);
+  world.inert = mix >= .5;
+  contents.inert = mix < .5;
+  contents.style.pointerEvents = contents.inert ? 'none' : 'auto';
+  if (world.inert && pointer) stopHover();
+}
+function queueScrollPaint() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(paintScroll);
+}
+window.addEventListener('scroll', queueScrollPaint, {passive:true});
+window.addEventListener('pageshow', queueScrollPaint);
+new ResizeObserver(queueScrollPaint).observe(pinnedScene);
+reduced.addEventListener('change', queueScrollPaint);
+paintScroll();

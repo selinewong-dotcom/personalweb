@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{background:#e2dfe4;color:#292735;margin:0;font:16px/1.5 "Helvetica Neue",Arial,sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(20px,4vw,55px)}
+a,button{color:inherit}.back,footer{font:14px/1.6 ui-monospace,monospace}
+h1{font-size:clamp(42px,9vw,110px);letter-spacing:-.08em;line-height:.92;margin:.35em 0 .2em}
+.intro{font:clamp(19px,2.2vw,26px)/1.35 Georgia,serif;max-width:43em;margin:0 0 1em}
+.pair,.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls[hidden]{display:none}
+figure{margin:0;position:relative;background:#272637;overflow:hidden;border-radius:6px}
+figcaption{position:absolute;z-index:1;top:12px;left:12px;padding:3px 9px;border-radius:4px;background:#f6f2e9;color:#383343;font-size:14px;font-weight:650}
+video,canvas{width:100%;aspect-ratio:1;display:block;object-fit:cover}
+.controls>div{display:flex;align-items:center;gap:12px;padding:12px 0}.controls input{min-width:45px;flex:1;accent-color:#685779}
+.controls label,button{font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif}button{padding:8px 12px;background:#f4efe7;border:1px solid;border-radius:4px;cursor:pointer}
+:focus-visible{outline:3px solid #815587;outline-offset:3px}
+.caption,.method{max-width:62ch}.method{font:20px/1.4 Georgia,serif}
+footer{border-top:1px solid #ada6b1;margin-top:24px;padding-top:10px}
+@media(max-width:600px){main{padding:16px}.pair,.controls{gap:6px}.controls>div{flex-wrap:wrap;gap:6px}.controls input{flex-basis:100%}figcaption{top:5px;left:5px;font-size:11px}.caption{font-size:14px}}
+.comparison{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:12px 36px;margin:28px 0;padding:clamp(18px,3vw,30px);background:#eeeaf0;border:1px solid #b8afbe;border-radius:6px}
+.comparison h2{font:600 clamp(24px,3.3vw,38px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0}
+.comparison p{margin:.5em 0 1em}.switch{display:flex;gap:6px;flex-wrap:wrap}
+.switch [aria-pressed=true]{background:#4c4158;color:white}.reading strong{font:750 clamp(40px,6vw,76px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.065em}.reading span{display:block}
+.track{height:7px;background:#d3cbd8;margin-top:8px;border-radius:6px;overflow:hidden}.track i{display:block;width:65%;height:100%;background:#715c81;transition:width .35s ease}
+.comparison small{grid-column:1/-1;color:#534a5c}
+@media(max-width:580px){.comparison{grid-template-columns:1fr}.reading{margin:6px 0}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
