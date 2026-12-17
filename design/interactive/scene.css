@@ -9,26 +9,10 @@ main{max-width:1500px;margin:auto}.world{position:relative;width:100%;height:cla
 
 
 .world {height:100svh;min-height:350px}
-.chapter {min-height:100svh;position:relative;isolation:isolate;display:grid;align-content:center;
-  justify-items:center;gap:1rem;padding:clamp(32px,7vw,110px) 18px;overflow:hidden}
-.chapter h2 {position:absolute;z-index:-1;left:50%;top:34%;transform:translate(-50%,-50%);
-  margin:0;white-space:nowrap;color:rgba(81,68,99,.20);letter-spacing:-.082em;
-  font:900 min(19vw,275px)/.84 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.082em}
-.journey {background:#e5dfe4}.work {background:#dce3e6}.toolbox {background:#e0e4de}
-.chapter-paper,.chapter-content {margin-top:clamp(85px,13vh,135px);width:min(92%,460px)}
-.chapter-paper {padding:26px 32px;background:#f5f2eacf;border-left:3px solid #81738e}
-.chapter h3 {font:500 clamp(28px,4vw,46px)/1.04 Georgia,serif;letter-spacing:-.035em;margin:0 0 14px}
-.chapter ul {margin:0;padding-left:1.15em}.chapter li {padding:.2em 0}
-.research-link {display:flex;align-items:center;gap:20px;text-decoration:none;color:#25232b;background:#f7f4ed;
-  padding:12px;box-shadow:4px 4px #aa9eae}
-.research-link img {width:clamp(74px,11vw,130px);height:auto;aspect-ratio:1;object-fit:cover}
-.research-link span {font:bold clamp(20px,3vw,31px)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em}
-.research-link small {display:block;font:14px/1.5 Georgia,serif;letter-spacing:0;margin-top:8px}
-.text-link {display:inline-block;margin-top:16px;text-underline-offset:.2em}
-
 .scroll-story {position:relative;height:260svh}
-.pinned-scene {position:sticky;top:0;height:100svh;isolation:isolate}
+.pinned-scene {position:sticky;top:0;height:100svh;isolation:isolate;overflow:clip}
 .pinned-scene .world,.contents {position:absolute;inset:0;height:100%;min-height:0}
+.board-layer {position:absolute;inset:0;transform-origin:50% 40%}
 .contents {display:grid;align-content:center;justify-items:center;row-gap:clamp(8px,2svh,22px);
   opacity:0;pointer-events:none}
 .contents a {font:900 min(18.5vw,30svh,270px)/.85 "Helvetica Neue",Arial,sans-serif;

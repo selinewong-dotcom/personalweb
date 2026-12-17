@@ -13,6 +13,7 @@ const stops = [
 ];
 const ink='#292937', ivory='#f2efe6';
 const openingYaw = Math.PI / 4;
+const idleTurnSpeed = 2 * Math.PI / 100;
 let yaw = openingYaw, targetYaw = openingYaw;
 let scale, width, height, frame=0, previous=0;
 let pointer = null, touch = null, hovered = -1, focused = -1;
@@ -144,44 +145,40 @@ function iconAt(point) {
 function schedule(){if(!frame)frame=requestAnimationFrame(step);}
 function step(time) {
   frame = 0;
+  if (!width || document.hidden || world.inert || dialog.open) {
+    previous = 0;
+    return;
+  }
   const dt = previous ? Math.min((time-previous)/1000,.05) : .016;
   previous = time;
-  let speed = 0;
-  if (pointer && !dialog.open) {
+  if (pointer) {
+    pointer.label = placeButtons.findIndex(button => button.matches(':hover'));
     hovered = iconAt(pointer);
-    if (!onBoard(pointer) || hovered >= 0) targetYaw = yaw;
-    else if (!reduced.matches) {
-      const offset = (pointer.x-width/2)/(scale*6.1);
-      speed = Math.sign(offset)*Math.min(1,Math.max(0,Math.abs(offset)-.12))*1.35;
-    }
   }
-  if (speed) targetYaw = clampYaw(targetYaw + speed*dt);
+  const speed = reduced.matches || touch ? 0 : idleTurnSpeed;
+  targetYaw += speed * dt;
   const turn = targetYaw-yaw;
   const moving = Math.abs(turn) > .0002;
   yaw = reduced.matches || !moving ? targetYaw : yaw + turn * -Math.expm1(-24*dt);
   draw();
-  if (moving || (speed && targetYaw !== clampYaw(targetYaw + speed*dt))) schedule();
+  if (moving || speed) schedule();
   else previous = 0;
-}
-function clampYaw(angle) {
-  return Math.max(openingYaw-Math.PI,Math.min(openingYaw+Math.PI,angle));
 }
 function resize(){
   width=world.clientWidth;height=world.clientHeight;scale=Math.min((width-18)/18,height/11.2);
   const ratio=Math.min(devicePixelRatio||1,2);
-  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();schedule();
 }
 new ResizeObserver(resize).observe(world);
 function stopHover() {
   pointer = null;
   hovered = -1;
-  targetYaw = yaw;
   schedule();
 }
 function localPoint(event) {
-  const rect = world.getBoundingClientRect();
+  const rect = canvas.getBoundingClientRect();
   const button = event.target.closest('[data-place]');
-  return {x:event.clientX-rect.left, y:event.clientY-rect.top, label:button ? Number(button.dataset.place) : -1};
+  return {x:(event.clientX-rect.left)*width/rect.width, y:(event.clientY-rect.top)*height/rect.height, label:button ? Number(button.dataset.place) : -1};
 }
 placeButtons.forEach((button,i)=>{
   button.addEventListener('click',()=>showStory(i));
@@ -194,15 +191,13 @@ world.addEventListener('pointermove',event=>{
   if (event.pointerType === 'touch') {
     if (!touch || event.pointerId !== touch.id) return;
     if (Math.abs(point.x-touch.startX)>6) touchTap=-1;
-    targetYaw = clampYaw(targetYaw + (point.x-touch.x)*Math.PI/Math.min(width*.75,560));
+    targetYaw += (point.x-touch.x)*Math.PI/Math.min(width*.75,560);
     touch.x = point.x;
     if (touchTap < 0) hovered = -1;
   } else {
     focused = -1;
     if (!onBoard(point) && point.label<0) {stopHover(); return;}
     pointer = point;
-    hovered = iconAt(point);
-    if (hovered>=0) targetYaw=yaw;
   }
   schedule();
 });
@@ -255,25 +250,38 @@ function playTone(hz){
   osc.type='triangle';osc.frequency.value=hz;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.14,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+.72);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.75);osc.onended=()=>{osc.disconnect();gain.disconnect();};
 }
 dialog.querySelector('.close').onclick=()=>dialog.close();
+dialog.addEventListener('close', schedule);
+document.addEventListener('visibilitychange', schedule);
 
 const scrollStory = document.querySelector('.scroll-story');
 const contents = document.querySelector('.contents');
 const pinnedScene = document.querySelector('.pinned-scene');
+const boardLayer = world.querySelector('.board-layer');
+const wordmark = world.querySelector('h1');
 let scrollFrame = 0;
+
+function scrollPhase(position, start, end) {
+  const t = Math.max(0, Math.min(1, (position - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
 
 function paintScroll() {
   scrollFrame = 0;
   const travel = scrollStory.offsetHeight - pinnedScene.clientHeight;
   const progress = Math.max(0, Math.min(1, -scrollStory.getBoundingClientRect().top / Math.max(1, travel)));
-  // Finish before the sticky scene releases, leaving room to read or select a title.
-  const blend = Math.min(1, progress / .82);
-  const mix = reduced.matches ? Number(blend >= .5) : blend * blend * (3 - 2 * blend);
-  world.style.opacity = String(1 - mix);
-  contents.style.opacity = String(mix);
-  world.inert = mix >= .5;
-  contents.inert = mix < .5;
+  const pullback = scrollPhase(progress, 0, .57);
+  const boardOpacity = 1 - scrollPhase(progress, .24, .57);
+  const rise = scrollPhase(progress, .44, .87);
+  wordmark.style.opacity = String(1 - scrollPhase(progress, 0, .32));
+  boardLayer.style.transform = reduced.matches ? 'none' : `scale(${1 - .84 * pullback})`;
+  boardLayer.style.opacity = String(boardOpacity);
+  contents.style.transform = reduced.matches ? 'none' : `translateY(${(1 - rise) * 88}%)`;
+  contents.style.opacity = String(scrollPhase(progress, .45, .7));
+  world.inert = boardOpacity < .2;
+  contents.inert = rise < .48;
   contents.style.pointerEvents = contents.inert ? 'none' : 'auto';
   if (world.inert && pointer) stopHover();
+  if (!world.inert) schedule();
 }
 function queueScrollPaint() {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(paintScroll);
