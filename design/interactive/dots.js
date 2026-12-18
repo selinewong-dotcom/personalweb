@@ -11,7 +11,7 @@ const lid = document.querySelector('.lid');
 const hotspot = lid.querySelector('span');
 const panel = lid.querySelector('polygon');
 const captions = ['I played the Sydney Opera House.', 'I led Durham Women in Tech.', 'Can the shape of a face give away a deepfake?'];
-const destinations = ['piano/', '../../seline-dotcom/dist/index.html#work', 'research/'];
+const destinations = ['piano/index.html', '../../seline-dotcom/dist/index.html#work', 'research/index.html'];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const random = Math.random;
 const tau = 2 * Math.PI;
@@ -149,6 +149,46 @@ window.addEventListener('pointermove',event=>{
   cursor.inside=true;
 });
 document.addEventListener('pointerleave',()=>cursor.inside=false);
+
+// Zoom around the moving lid marker, even when the caption starts the transition.
+const stage = canvas.closest('.stage');
+let opening = false;
+const exitAnimations = [];
+function openPiano(event) {
+  const link = event.currentTarget;
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey || reduced.matches || !canvas.animate ||
+      link.href !== lid.href) return;
+  event.preventDefault();
+  if (opening) return;
+  opening = true;
+  const destination = link.href;
+  const pin = hotspot.getBoundingClientRect();
+  const bounds = canvas.getBoundingClientRect();
+  canvas.style.transformOrigin = (pin.left + pin.width/2 - bounds.left) + 'px ' +
+                                 (pin.top + pin.height/2 - bounds.top) + 'px';
+  stage.classList.add('opening-piano');
+  const zoom = canvas.animate([
+    {transform:'scale(1)', opacity:1},
+    {transform:'scale(1.18)', opacity:.88, offset:.35},
+    {transform:'scale(2.15)', opacity:0}
+  ], {duration:380, easing:'cubic-bezier(.4,0,.65,1)', fill:'forwards'});
+  exitAnimations.push(zoom);
+  for (const el of [nameplate, heading, selector, caption, hotspot]) {
+    exitAnimations.push(el.animate({opacity:0}, {duration:220, fill:'forwards'}));
+  }
+  zoom.onfinish = () => location.assign(destination);
+}
+lid.addEventListener('click',openPiano);
+caption.addEventListener('click',openPiano);
+window.addEventListener('pageshow', () => {
+  if (!opening) return;
+  opening = false;
+  stage.classList.remove('opening-piano');
+  for (const animation of exitAnimations.splice(0)) animation.cancel();
+  onScroll();
+});
+
 function onScroll(){
   progress=clamp(scrollY/(story.offsetHeight-height));
   if(!framePending && progress<.6){
@@ -189,7 +229,7 @@ function render(time){
   const size=scale*(.14+pull*.86);
   const radius=Math.min(width,height)*.14;
   const centerY=height*(height < 500 ? .42 : .46);
-  if(!lid.hidden) {
+  if(!lid.hidden && !opening) {
     const project = ([x,y,z]) => {
       const depth = z*cos-x*sin;
       const factor = size*330/(330-y*up-depth*down);

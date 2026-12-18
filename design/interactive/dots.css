@@ -1,5 +1,4 @@
 *{box-sizing:border-box}
-@view-transition{navigation:auto}
 .lid{position:absolute;inset:0;pointer-events:none}
 .lid polygon{stroke:transparent;stroke-width:32px;stroke-linejoin:round}
 .lid polygon,.lid span{pointer-events:all;touch-action:pan-y}
@@ -9,6 +8,14 @@
 .lid:is(:hover,:focus-visible) span::before{transform:scale(1.2);background:var(--ink)}
 .lid:focus-visible{outline:none}
 .lid:focus-visible span{outline:2px solid var(--ink);border-radius:50%}
+.stage.opening-piano .lid span::before{
+  transition:none;
+  animation:lid-ring .38s cubic-bezier(.18,.65,.3,1) forwards;
+}
+@keyframes lid-ring{
+  from{transform:scale(1.1);background:var(--paper);opacity:.9}
+  to{transform:scale(5);background:transparent;opacity:0}
+}
 :root{--paper:#e9e6f0;--ink:#302640}
 body{margin:0;color:var(--ink);background:var(--paper);font:16px "Helvetica Neue",Arial,sans-serif}
 button,a{color:inherit;font:inherit;cursor:pointer;background:none;border:0;text-decoration:none}

@@ -6,106 +6,104 @@
   <meta name="theme-color" content="#e9e6f0">
   <title>Piano · Seline Wongso</title>
   <link rel="stylesheet" href="piano.css">
+  <script defer src="piano.js"></script>
 </head>
 <body>
-  <header><a href="../">← seline.com</a><span>seline wongso</span></header>
+  <header>
+    <a href="../index.html">← seline.com</a>
+    <nav aria-label="Piano slides">
+      <a href="#pieces" aria-label="Pieces I’ve played" aria-current="step">01</a>
+      <a href="#interpretations" aria-label="One piece, three pianists">02</a>
+      <a href="#repeat" aria-label="Also on repeat">03</a>
+    </nav>
+  </header>
   <main>
-    <h1>piano</h1>
-    <section aria-labelledby="scores">
-      <h2 id="scores">pieces I’ve played</h2>
-      <div class="scores">
-        <a href="https://ks15.imslp.org/files/imglnks/usimg/7/7f/IMSLP00115-Chopin_-_Ballade_No1.pdf">
-          <img src="ballade.png" alt="First page of Chopin’s Ballade in G minor, Op. 23">
-          <strong>Chopin</strong> Ballade No. 1
-        </a>
-        <a href="https://content.alfred.com/catpages/98-EP4734.pdf">
-          <img src="toccata.png" alt="First page of Khachaturian’s Toccata in E-flat minor">
-          <strong>Khachaturian</strong> Toccata
-        </a>
-        <a href="https://musicnotesdir.com/gen/domain-liebestraum-no-3-in-a-major.pdf?rev=45f2921cabe0">
-          <img src="dream.png" alt="First page of Liszt’s Liebestraum in A-flat major">
-          <strong>Liszt</strong> Liebestraum No. 3
-        </a>
+    <section id="pieces" aria-labelledby="scores">
+      <h1>piano</h1>
+      <div class="content">
+        <h2 id="scores">pieces I’ve played</h2>
+        <div class="scores">
+          <article>
+            <button aria-label="Play Chopin’s Ballade No. 1" aria-pressed="false">
+              <img src="ballade.png" alt="First page of Chopin’s Ballade No. 1">
+            </button>
+            <a href="https://ks15.imslp.org/files/imglnks/usimg/7/7f/IMSLP00115-Chopin_-_Ballade_No1.pdf" title="Open score">
+              <strong>Chopin</strong> Ballade No. 1
+            </a>
+            <audio preload="auto" src="ballade-second-theme.m4a" data-passage="Chopin · second theme"></audio>
+          </article>
+          <article>
+            <button aria-label="Play Khachaturian’s Toccata" aria-pressed="false">
+              <img src="toccata.png" alt="First page of Khachaturian’s Toccata">
+            </button>
+            <a href="https://content.alfred.com/catpages/98-EP4734.pdf" title="Open score">
+              <strong>Khachaturian</strong> Toccata
+            </a>
+            <audio preload="auto" src="toccata-andante.m4a" data-passage="Khachaturian · Andante espressivo"></audio>
+          </article>
+          <article>
+            <button aria-label="Play Liszt’s Liebestraum No. 3" aria-pressed="false">
+              <img src="dream.png" alt="First page of Liszt’s Liebestraum No. 3">
+            </button>
+            <a href="https://musicnotesdir.com/gen/domain-liebestraum-no-3-in-a-major.pdf?rev=45f2921cabe0" title="Open score">
+              <strong>Liszt</strong> Liebestraum No. 3
+            </a>
+            <audio preload="auto" src="dream-cadenza.m4a" data-passage="Liszt · first cadenza"></audio>
+          </article>
+        </div>
+        <button class="sound" aria-label="Hover sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="waves" d="M15.5 8.5q3.4 3.5 0 7M18.5 5.5q6.2 6.5 0 13"/>
+            <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+          <span>hover to listen</span>
+        </button>
       </div>
+      <button class="credits" aria-haspopup="dialog">credits</button>
+      <a class="next" href="#interpretations">three pianists ↓</a>
     </section>
-    <section aria-labelledby="rach">
-      <h2 id="rach">one piece, three pianists</h2>
-      <p>I love hearing how differently people play the same piece. Here’s Rach 2, three ways.</p>
-      <label class="motion"><input type="checkbox"> pause previews</label>
-      <div class="videos trio">
-        <a class="take" href="https://www.youtube.com/watch?v=f61uVdc7YYE" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/f61uVdc7YYE/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/f61uVdc7YYE/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/f61uVdc7YYE/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">RACH 2 - KRYSTIAN ZIMERMAN</span>
-        </a>
-        <a class="take" href="https://www.youtube.com/watch?v=4R9o9HWcWSE" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/4R9o9HWcWSE/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/4R9o9HWcWSE/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/4R9o9HWcWSE/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">RACH 2 - YUJA WANG</span>
-        </a>
-        <a class="take" href="https://www.youtube.com/watch?v=rEGOihjqO9w" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/rEGOihjqO9w/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/rEGOihjqO9w/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/rEGOihjqO9w/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">RACH 2 - ANNA FEDOROVA</span>
-        </a>
+    <section class="cinema" id="interpretations" aria-labelledby="rach">
+      <div class="word" aria-hidden="true">rach 2</div>
+      <div class="content">
+        <h2 id="rach">one piece, three pianists</h2>
+        <p>I love hearing how differently three people play the same piece.</p>
+        <div class="screen"><div id="rach-player"></div></div>
+        <a class="title" href="https://www.youtube.com/watch?v=ExkJcFQWGu0" target="_blank" rel="noopener" aria-live="polite">RACH 2 - YUJA WANG</a>
+        <div class="choices" role="group" aria-label="Compare Rach 2 performances">
+          <button data-video="ExkJcFQWGu0" data-start="27" data-piece="RACH 2" aria-pressed="true">Yuja Wang</button>
+          <button data-video="rEGOihjqO9w" data-start="665" data-piece="RACH 2" aria-pressed="false">Anna Fedorova</button>
+          <a href="https://www.youtube.com/watch?v=f61uVdc7YYE" target="_blank" rel="noopener" aria-label="Listen to Krystian Zimerman’s Rach 2 on YouTube">♫ Krystian Zimerman ↗</a>
+        </div>
       </div>
+      <a class="next" href="#repeat">also on repeat ↓</a>
     </section>
-    <section aria-labelledby="watch">
-      <h2 id="watch">also on repeat</h2>
-      <div class="videos">
-        <a class="take" href="https://www.youtube.com/watch?v=ROFowmtW1eQ" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/ROFowmtW1eQ/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/ROFowmtW1eQ/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/ROFowmtW1eQ/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">RACH 3 - YUJA WANG</span>
-        </a>
-        <a class="take" href="https://www.youtube.com/watch?v=FN_sWiOEAHU" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/FN_sWiOEAHU/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/FN_sWiOEAHU/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/FN_sWiOEAHU/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">RACH 3 - VALENTINA LISITSA</span>
-        </a>
-        <a class="take" href="https://www.youtube.com/watch?v=yfoYncNgNvw" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/yfoYncNgNvw/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/yfoYncNgNvw/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/yfoYncNgNvw/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">LISZT SONATA - FRANCESCO PIEMONTESI</span>
-        </a>
-        <a class="take" href="https://www.youtube.com/watch?v=2DmfJu3oNDM" target="_blank" rel="noopener">
-          <span class="loop" aria-hidden="true">
-            <img src="https://i.ytimg.com/vi/2DmfJu3oNDM/hq1.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/2DmfJu3oNDM/hq2.jpg" alt="" loading="lazy">
-            <img src="https://i.ytimg.com/vi/2DmfJu3oNDM/hq3.jpg" alt="" loading="lazy">
-          </span>
-          <span class="label">TCHAIKOVSKY 1 - MARTHA ARGERICH</span>
-        </a>
+    <section class="cinema" id="repeat" aria-labelledby="watch">
+      <div class="word" aria-hidden="true">repeat</div>
+      <div class="content">
+        <h2 id="watch">also on repeat</h2>
+        <div class="screen"><div id="repeat-player"></div></div>
+        <a class="title" href="https://www.youtube.com/watch?v=5bX_yRzCuM4" target="_blank" rel="noopener" aria-live="polite">RACH 3 - YUJA WANG</a>
+        <div class="choices" role="group" aria-label="More performances">
+          <button data-video="5bX_yRzCuM4" data-start="60" data-piece="RACH 3" aria-pressed="true">Yuja Wang</button>
+          <button data-video="EhEpvIpe-6s" data-start="72" data-piece="RACH 3" aria-pressed="false">Valentina Lisitsa</button>
+          <button data-video="yfoYncNgNvw" data-start="92" data-piece="LISZT SONATA" aria-pressed="false">Francesco Piemontesi</button>
+          <button data-video="2DmfJu3oNDM" data-start="106" data-piece="TCHAIKOVSKY 1" aria-pressed="false">Martha Argerich</button>
+        </div>
       </div>
+      <a class="next" href="#pieces">back to the scores ↑</a>
     </section>
   </main>
-  <footer>
-    <details>
-      <summary>score credits</summary>
-      First-page previews from
+  <dialog aria-label="Credits">
+    <form method="dialog"><button aria-label="Close credits">×</button></form>
+    <p>Scores from
       <a href="https://imslp.org/wiki/Ballade_No.1,_Op.23_(Chopin,_Fr%C3%A9d%C3%A9ric)">IMSLP</a>,
       <a href="https://www.alfred.com/products/toccata-98-ep4734">Edition Peters via Alfred Music</a> and
       <a href="https://musicnotesdir.com/piece/domain-liebestraum-no-3-in-a-major/">MusicNotesDir</a>.
-    </details>
-    <a href="../">← seline.com</a>
-  </footer>
+    </p>
+    <p>The previews are arrangements of Chopin’s second theme, Khachaturian’s Andante espressivo and Liszt’s first cadenza, rendered with Alexander Holm’s
+      <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a>
+      samples (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).</p>
+  </dialog>
 </body>
 </html>

@@ -236,7 +236,7 @@ function showStory(i){
   }else if(i===1){add('p','As president of Durham Women in Tech, I worked with Jane Street and Accenture on sponsorship. Event turnout grew by 35%.');}
   else if(i===2){
     const research = add('a','Explore my deepfake detection research ↗','text-link');
-    research.href = 'research/';
+    research.href = 'research/index.html';
     add('p','Follow Raven’s first simulated trade.');const amounts=['378 RED','363 BLUE','349 GREEN','420 RED'];
     const output=add('output',amounts[0],'trade'),b=add('button','Make the first swap','action');let n=0;
     b.onclick=()=>{n=(n+1)%4;output.textContent=amounts[n];b.textContent=['Make the first swap','Make the second swap','Make the last swap','Replay · gain of 42 RED'][n];};
