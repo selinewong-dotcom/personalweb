@@ -36,17 +36,33 @@ article:last-child img{transform:rotate(4deg)}
 .next{left:50%;transform:translateX(-50%);white-space:nowrap}
 .cinema .word{top:50%;transform:translateY(-55%);font-size:min(37vw,53svh);white-space:nowrap}
 .cinema p{font-size:clamp(14px,1.8svh,20px);letter-spacing:-.025em;text-wrap:balance;margin:1.5svh auto 0}
-.screen{position:relative;width:min(89vw,87svh,1060px);aspect-ratio:16/9;min-height:200px;
-  background:#211c2c;color:var(--paper);margin:3svh auto 2.2svh;box-shadow:0 18px 44px -16px #30264055;
+.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5svh 2vw;margin:3.5svh auto 0;width:min(90vw,146svh,1420px)}
+#repeat .films{width:min(90vw,max(450px,104svh),1250px)}
+figure{margin:0}
+.screen{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;
+  background:#211c2c;color:var(--paper);box-shadow:0 18px 44px -16px #30264055;
   display:grid;place-items:center}
 .screen iframe{position:absolute;inset:0;border:0;width:100%;height:100%}
-.title{font-size:clamp(16px,2.35svh,25px);font-weight:700;letter-spacing:-.04em;text-wrap:balance}
+figcaption{margin-top:1.5svh;line-height:1.15}
+.title{font-size:clamp(14px,min(1.6vw,2.1svh),23px);font-weight:700;letter-spacing:-.04em;text-wrap:balance}
 .title::after{content:" ↗";font-weight:400}
-.choices{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 clamp(14px,2.4vw,44px);margin:1.2svh auto 0}
-.choices>*{display:inline-flex;gap:.45em;align-items:center;font-size:clamp(14px,1.88svh,19px);letter-spacing:-.035em;min-height:42px}
-.choices button::before{content:"";width:.44em;height:.44em;border:1px solid;border-radius:50%}
-.choices button[aria-pressed=true]::before{background:currentColor}
-.choices button:hover{text-decoration:underline}
+.recording{display:inline-block;margin-top:2svh;font:italic clamp(16px,2.2svh,24px) Georgia,serif;padding:8px}
+.scores article{position:relative}
+.scores article:has(.excerpt:not([hidden])){z-index:1}
+.excerpt{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(89vw,clamp(300px,40svh,540px))}
+.excerpt .dismiss{position:absolute;right:0;bottom:100%;width:36px;height:36px;font:26px Arial;background:var(--paper)}
+.excerpt .screen a{font:14px Arial}
+@media(max-width:480px){
+  :root{scroll-snap-type:y proximity}
+  .films,#repeat .films{grid-template-columns:1fr;width:min(89vw,max(220px,48svh));row-gap:3svh}
+  nav{gap:0}
+  nav a{width:30px}
+  .cinema p{margin-top:1svh}
+  .cinema h2{font-size:7vw}
+  .excerpt{top:50%;transform:translate(-50%,-50%)}
+  figcaption{margin-top:10px}
+  .next{left:auto;right:4vw;transform:none}
+}
 dialog{width:min(420px,90vw);padding:32px;border:1px solid;background:var(--paper);color:var(--ink);line-height:1.5}
 dialog::backdrop{background:#24153652}
 dialog button{position:absolute;right:8px;top:5px;width:36px;height:36px;font-size:26px}
@@ -59,16 +75,12 @@ dialog a{text-decoration:underline}
   .scores a{font-size:min(3.4vw,18px)}
   h2{font-size:min(8.4vw,50px)}
   .sound{margin-top:5svh}
-  .choices{max-width:445px}
   .cinema .word{top:25%}
 }
 @media(max-width:550px){
   :root{--mono:11px ui-monospace,monospace}
   .scores a::after{display:none}
-  .choices{gap:0 14px}
-  .choices>*{font-size:14px}
   .cinema .word{top:28%;font-size:33vw}
-  .screen{width:92vw}
 }
 @media(max-height:580px){
   section{padding:52px 0}
@@ -78,8 +90,6 @@ dialog a{text-decoration:underline}
   .scores strong{font-size:3.2svh}
   #pieces .content{padding-top:4svh}
   .cinema p{margin-top:4px}
-  .choices{margin-top:0}
-  .screen{width:min(76vw,76svh);margin:10px auto}
 }
 @media(prefers-reduced-motion:no-preference){
   #pieces h1,#scores{animation:arrive .5s cubic-bezier(.18,.74,.24,1) backwards}
@@ -89,8 +99,8 @@ dialog a{text-decoration:underline}
   @keyframes arrive{from{opacity:0;transform:translateY(16px)}}
   @keyframes unfold{from{opacity:0;transform:translate(var(--offset,0),36px) rotate(var(--angle,0deg)) scale(.91)}}
   @supports (animation-timeline:view()){
-    .cinema .content{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
-    @keyframes slide{from{opacity:0;transform:translateY(6svh) scale(.95)}}
+    .cinema h2,.films figure{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 78%}
+    @keyframes slide{from{opacity:0;transform:translateY(6svh)}}
   }
 }
 @media(prefers-reduced-motion:reduce){

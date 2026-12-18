@@ -6,11 +6,14 @@
   <meta name="theme-color" content="#e9e6f0">
   <title>Piano · Seline Wongso</title>
   <link rel="stylesheet" href="piano.css">
+  <link rel="stylesheet" href="../languages.css">
+  <script defer src="../languages.js"></script>
   <script defer src="piano.js"></script>
 </head>
 <body>
   <header>
     <a href="../index.html">← seline.com</a>
+    <div class="languages"></div>
     <nav aria-label="Piano slides">
       <a href="#pieces" aria-label="Pieces I’ve played" aria-current="step">01</a>
       <a href="#interpretations" aria-label="One piece, three pianists">02</a>
@@ -30,7 +33,7 @@
             <a href="https://ks15.imslp.org/files/imglnks/usimg/7/7f/IMSLP00115-Chopin_-_Ballade_No1.pdf" title="Open score">
               <strong>Chopin</strong> Ballade No. 1
             </a>
-            <audio preload="auto" src="ballade-second-theme.m4a" data-passage="Chopin · second theme"></audio>
+            <audio preload="auto" src="ballade-second-theme.m4a?v=levy" data-passage="Frank Lévy · second theme"></audio>
           </article>
           <article>
             <button aria-label="Play Khachaturian’s Toccata" aria-pressed="false">
@@ -39,7 +42,10 @@
             <a href="https://content.alfred.com/catpages/98-EP4734.pdf" title="Open score">
               <strong>Khachaturian</strong> Toccata
             </a>
-            <audio preload="auto" src="toccata-andante.m4a" data-passage="Khachaturian · Andante espressivo"></audio>
+            <div class="excerpt" hidden data-passage="Ruben Yessayan · Andante espressivo">
+              <div class="screen" data-video="LoLDAEtFeBE" data-start="169"><div></div></div>
+              <button class="dismiss" aria-label="Close performance">×</button>
+            </div>
           </article>
           <article>
             <button aria-label="Play Liszt’s Liebestraum No. 3" aria-pressed="false">
@@ -48,7 +54,7 @@
             <a href="https://musicnotesdir.com/gen/domain-liebestraum-no-3-in-a-major.pdf?rev=45f2921cabe0" title="Open score">
               <strong>Liszt</strong> Liebestraum No. 3
             </a>
-            <audio preload="auto" src="dream-cadenza.m4a" data-passage="Liszt · first cadenza"></audio>
+            <audio preload="auto" src="dream-cadenza.m4a?v=goldstein" data-passage="Martha Goldstein · first cadenza"></audio>
           </article>
         </div>
         <button class="sound" aria-label="Hover sound" aria-pressed="true">
@@ -68,13 +74,17 @@
       <div class="content">
         <h2 id="rach">one piece, three pianists</h2>
         <p>I love hearing how differently three people play the same piece.</p>
-        <div class="screen"><div id="rach-player"></div></div>
-        <a class="title" href="https://www.youtube.com/watch?v=ExkJcFQWGu0" target="_blank" rel="noopener" aria-live="polite">RACH 2 - YUJA WANG</a>
-        <div class="choices" role="group" aria-label="Compare Rach 2 performances">
-          <button data-video="ExkJcFQWGu0" data-start="27" data-piece="RACH 2" aria-pressed="true">Yuja Wang</button>
-          <button data-video="rEGOihjqO9w" data-start="665" data-piece="RACH 2" aria-pressed="false">Anna Fedorova</button>
-          <a href="https://www.youtube.com/watch?v=f61uVdc7YYE" target="_blank" rel="noopener" aria-label="Listen to Krystian Zimerman’s Rach 2 on YouTube">♫ Krystian Zimerman ↗</a>
+        <div class="films">
+          <figure>
+            <div class="screen" data-video="ExkJcFQWGu0" data-start="27"><div></div></div>
+            <figcaption><a class="title" href="https://www.youtube.com/watch?v=ExkJcFQWGu0&amp;t=27s" target="_blank" rel="noopener">RACH 2 - YUJA WANG</a></figcaption>
+          </figure>
+          <figure>
+            <div class="screen" data-video="rEGOihjqO9w" data-start="665"><div></div></div>
+            <figcaption><a class="title" href="https://www.youtube.com/watch?v=rEGOihjqO9w&amp;t=665s" target="_blank" rel="noopener">RACH 2 - ANNA FEDOROVA</a></figcaption>
+          </figure>
         </div>
+        <a class="recording" href="https://www.youtube.com/watch?v=f61uVdc7YYE" target="_blank" rel="noopener" aria-label="Listen to Krystian Zimerman’s Rach 2 on YouTube">♫ Krystian Zimerman ↗</a>
       </div>
       <a class="next" href="#repeat">also on repeat ↓</a>
     </section>
@@ -82,13 +92,23 @@
       <div class="word" aria-hidden="true">repeat</div>
       <div class="content">
         <h2 id="watch">also on repeat</h2>
-        <div class="screen"><div id="repeat-player"></div></div>
-        <a class="title" href="https://www.youtube.com/watch?v=5bX_yRzCuM4" target="_blank" rel="noopener" aria-live="polite">RACH 3 - YUJA WANG</a>
-        <div class="choices" role="group" aria-label="More performances">
-          <button data-video="5bX_yRzCuM4" data-start="60" data-piece="RACH 3" aria-pressed="true">Yuja Wang</button>
-          <button data-video="EhEpvIpe-6s" data-start="72" data-piece="RACH 3" aria-pressed="false">Valentina Lisitsa</button>
-          <button data-video="yfoYncNgNvw" data-start="92" data-piece="LISZT SONATA" aria-pressed="false">Francesco Piemontesi</button>
-          <button data-video="2DmfJu3oNDM" data-start="106" data-piece="TCHAIKOVSKY 1" aria-pressed="false">Martha Argerich</button>
+        <div class="films">
+          <figure>
+            <div class="screen" data-video="5bX_yRzCuM4" data-start="60"><div></div></div>
+            <figcaption><a class="title" href="https://www.youtube.com/watch?v=5bX_yRzCuM4&amp;t=60s" target="_blank" rel="noopener">RACH 3 - YUJA WANG</a></figcaption>
+          </figure>
+          <figure>
+            <div class="screen" data-video="EhEpvIpe-6s" data-start="72"><div></div></div>
+            <figcaption><a class="title" href="https://www.youtube.com/watch?v=EhEpvIpe-6s&amp;t=72s" target="_blank" rel="noopener">RACH 3 - VALENTINA LISITSA</a></figcaption>
+          </figure>
+          <figure>
+            <div class="screen" data-video="yfoYncNgNvw" data-start="92"><div></div></div>
+            <figcaption><a class="title" href="https://www.youtube.com/watch?v=yfoYncNgNvw&amp;t=92s" target="_blank" rel="noopener">LISZT SONATA - FRANCESCO PIEMONTESI</a></figcaption>
+          </figure>
+          <figure>
+            <div class="screen" data-video="2DmfJu3oNDM" data-start="106"><div></div></div>
+            <figcaption><a class="title" href="https://www.youtube.com/watch?v=2DmfJu3oNDM&amp;t=106s" target="_blank" rel="noopener">TCHAIKOVSKY 1 - MARTHA ARGERICH</a></figcaption>
+          </figure>
         </div>
       </div>
       <a class="next" href="#pieces">back to the scores ↑</a>
@@ -96,14 +116,17 @@
   </main>
   <dialog aria-label="Credits">
     <form method="dialog"><button aria-label="Close credits">×</button></form>
-    <p>Scores from
-      <a href="https://imslp.org/wiki/Ballade_No.1,_Op.23_(Chopin,_Fr%C3%A9d%C3%A9ric)">IMSLP</a>,
-      <a href="https://www.alfred.com/products/toccata-98-ep4734">Edition Peters via Alfred Music</a> and
-      <a href="https://musicnotesdir.com/piece/domain-liebestraum-no-3-in-a-major/">MusicNotesDir</a>.
+    <p>Sheet music<br>
+      <a href="https://imslp.org/wiki/Ballade_No.1,_Op.23_(Chopin,_Fr%C3%A9d%C3%A9ric)">IMSLP</a> ·
+      <a href="https://www.alfred.com/products/toccata-98-ep4734">Edition Peters / Alfred Music</a> ·
+      <a href="https://musicnotesdir.com/piece/domain-liebestraum-no-3-in-a-major/">MusicNotesDir</a>
     </p>
-    <p>The previews are arrangements of Chopin’s second theme, Khachaturian’s Andante espressivo and Liszt’s first cadenza, rendered with Alexander Holm’s
-      <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a>
-      samples (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).</p>
+    <p>Piano recordings<br>
+      <a href="https://commons.wikimedia.org/wiki/File:Chopin_Ballade_no._1_in_G_minor,_Op._23_Frank_L%C3%A9vy.mp3">Chopin · Frank Lévy</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)<br>
+      <a href="https://www.youtube.com/watch?v=LoLDAEtFeBE&amp;t=169s">Khachaturian · Ruben Yessayan</a> (YouTube)<br>
+      <a href="https://commons.wikimedia.org/wiki/File:Franz_Liszt_-_Liebestraum,_Ab_Major.ogg">Liszt · Martha Goldstein</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>)
+    </p>
+    <p>The Chopin and Liszt excerpts were trimmed, levelled and faded. Each retains its original licence.</p>
   </dialog>
 </body>
 </html>

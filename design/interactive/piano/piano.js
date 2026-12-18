@@ -6,34 +6,57 @@ const sound = document.querySelector('.sound');
 const hint = sound.querySelector('span');
 const credits = document.querySelector('dialog');
 const scores = [...document.querySelectorAll('article')].map(card => ({
-  card, button: card.querySelector('button'), audio: card.querySelector('audio')
+  card, button: card.querySelector('button'), audio: card.querySelector('audio'),
+  passage: card.querySelector('[data-passage]').dataset.passage
 }));
-
+const excerpt = document.querySelector('.excerpt');
+const toccata = excerpt.querySelector('.screen');
+let recital = null;
 let playing = null;
 let enabled = true;
 let needsClick = false;
 let hasPlayed = false;
+
 function updateHint() {
   sound.setAttribute('aria-pressed', String(enabled && !needsClick));
-  hint.textContent = playing?.audio.dataset.passage || (!enabled ? 'sound off · tap to enable' :
-    needsClick ? 'click to enable sound' : hover.matches ? 'hover to listen' : 'tap a score to listen');
+  i18n.set(hint, playing?.passage || (!enabled ? 'sound off · tap to enable' :
+    needsClick ? 'click to enable sound' : hover.matches ? 'hover to listen' : 'tap a score to listen'));
 }
 function stopScore() {
   if (!playing) return;
-  playing.audio.pause();
+  if (playing.audio) playing.audio.pause();
+  else {
+    recital?.pauseVideo();
+    excerpt.hidden = true;
+  }
   playing.button.setAttribute('aria-pressed', 'false');
   playing = null;
   updateHint();
 }
+function playAndante() {
+  if (!recital || excerpt.hidden) return;
+  const {video, start} = toccata.dataset;
+  recital.setVolume(56);
+  recital.unMute();
+  recital.loadVideoById({videoId: video, startSeconds: Number(start), endSeconds: 192});
+}
 async function preview(score) {
   stopScore();
   playing = score;
+  score.button.setAttribute('aria-pressed', 'true');
+  if (!score.audio) {
+    excerpt.hidden = false;
+    hasPlayed = true;
+    needsClick = false;
+    updateHint();
+    playAndante();
+    return;
+  }
   score.audio.currentTime = 0;
   score.audio.volume = .56;
   try {
     await score.audio.play();
     if (playing !== score) return;
-    score.button.setAttribute('aria-pressed', 'true');
     hasPlayed = true;
     needsClick = false;
     updateHint();
@@ -42,24 +65,34 @@ async function preview(score) {
     stopScore();
     needsClick = error.name === 'NotAllowedError';
     updateHint();
-    if (!needsClick) hint.textContent = 'audio unavailable';
+    if (!needsClick) i18n.set(hint, 'audio unavailable');
   }
 }
 for (const score of scores) {
+  let hoverTimer;
   score.card.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse' && enabled && !needsClick &&
-        steps[0].hasAttribute('aria-current')) preview(score);
+    if (event.pointerType !== 'mouse' || !enabled || needsClick) return;
+    // Give clicks priority, and don't open a player when passing over the middle score.
+    hoverTimer = setTimeout(() => {
+      if (steps[0].hasAttribute('aria-current') && !credits.open && !document.hidden) preview(score);
+    }, 150);
   });
   score.card.addEventListener('pointerleave', event => {
+    clearTimeout(hoverTimer);
     if (event.pointerType === 'mouse' && playing === score) stopScore();
   });
   score.button.addEventListener('click', () => {
+    clearTimeout(hoverTimer);
     if (playing === score) return stopScore();
     enabled = true;
     preview(score);
   });
-  score.audio.addEventListener('ended', () => { if (playing === score) stopScore(); });
+  score.audio?.addEventListener('ended', () => { if (playing === score) stopScore(); });
 }
+excerpt.querySelector('button').addEventListener('click', stopScore);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') stopScore();
+});
 sound.addEventListener('click', () => {
   enabled = needsClick || !hasPlayed || !enabled;
   if (enabled) preview(scores[0]);
@@ -74,108 +107,151 @@ document.querySelector('.credits').addEventListener('click', () => {
 });
 window.addEventListener('pagehide', stopScore);
 
-const slideObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (entry.intersectionRatio < .5) continue;
-    const current = slides.indexOf(entry.target);
-    steps.forEach((step, i) => {
-      if (current === i) step.setAttribute('aria-current', 'step');
-      else step.removeAttribute('aria-current');
-    });
-    if (current !== 0) stopScore();
-  }
-}, {threshold: .5});
-slides.forEach(section => slideObserver.observe(section));
+// Track the centre of the viewport, including when a mobile section is taller than the screen.
+let current = 0;
+function trackSlide() {
+  const next = slides.findIndex(section => section.getBoundingClientRect().bottom > innerHeight / 2);
+  if (next < 0 || next === current) return;
+  steps[current].removeAttribute('aria-current');
+  current = next;
+  steps[current].setAttribute('aria-current', 'step');
+  if (current !== 0) stopScore();
+}
+window.addEventListener('scroll', trackSlide, {passive: true});
+window.addEventListener('resize', trackSlide);
+trackSlide();
 
-// Keep one muted film playing at a time. Pause as soon as its slide leaves view.
-const screens = [...document.querySelectorAll('.cinema')].map(section => ({
-  box: section.querySelector('.screen'),
-  title: section.querySelector('.title'),
-  choices: [...section.querySelectorAll('[data-video]')],
-  selected: 0, visible: false, ready: false, player: null, muteOnStart: false
+// A single muted performance plays at a time. Hover moves playback between neighbours.
+const films = [...document.querySelectorAll('.films .screen')].map(box => ({
+  box, visible: false, player: null, auto: false
 }));
 let active = null;
-function cue(screen, play) {
-  if (!screen.ready) return;
-  const {video, start} = screen.choices[screen.selected].dataset;
-  screen.muteOnStart = play;
-  screen.player.mute();
-  const method = play ? 'loadVideoById' : 'cueVideoById';
-  screen.player[method]({videoId: video, startSeconds: Number(start)});
+let rotation;
+function nextFilm(film) {
+  const visible = films.filter(f => f.visible && f.player);
+  return visible[(visible.indexOf(film) + 1) % visible.length];
 }
-function select(screen, index) {
-  screen.selected = index;
-  screen.choices.forEach((choice,i) => choice.setAttribute('aria-pressed', String(i === index)));
-  const choice = screen.choices[index];
-  screen.title.href = 'https://www.youtube.com/watch?v=' + choice.dataset.video;
-  screen.title.textContent = choice.dataset.piece + ' - ' + choice.textContent.toUpperCase();
-  if (screen.ready) cue(screen, screen.visible);
-  else if (screen.box.querySelector('a')) fallback(screen);
+function rotatePreview(film) {
+  clearTimeout(rotation);
+  if (reduced.matches || !film || film !== active) return;
+  rotation = setTimeout(() => {
+    if (film !== active || !film.player || !film.player.isMuted() ||
+        film.player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+    const next = nextFilm(film);
+    if (next && next !== film && !film.box.matches(':hover,:focus-within')) switchFilm(next);
+    else rotatePreview(film);
+  }, 14000);
 }
-function syncVideo() {
-  const next = document.hidden ? null : screens.find(s => s.visible && s.ready) || null;
+function switchFilm(next, automatic = true) {
   if (next === active) return;
+  clearTimeout(rotation);
   active?.player.pauseVideo();
   active = next;
-  if (active && !reduced.matches) {
-    stopScore();
-    active.muteOnStart = true;
-    active.player.mute();
-    active.player.playVideo();
+  if (!next) return;
+  stopScore();
+  next.auto = automatic;
+  if (automatic) {
+    next.player.mute();
+    next.player.playVideo();
   }
 }
-function fallback(screen) {
+function syncFilms() {
+  if (document.hidden) return switchFilm(null);
+  if (active?.visible) return;
+  switchFilm(reduced.matches ? null : films.find(f => f.visible && f.player) || null);
+}
+function fallback(box) {
   const link = document.createElement('a');
-  link.href = screen.title.href;
+  link.href = 'https://www.youtube.com/watch?v=' + box.dataset.video + '&t=' + box.dataset.start + 's';
   link.target = '_blank';
   link.rel = 'noopener';
-  link.textContent = 'Watch on YouTube ↗';
-  screen.box.replaceChildren(link);
+  i18n.set(link, 'Watch on YouTube ↗');
+  box.replaceChildren(link);
 }
-for (const screen of screens) {
-  screen.choices.forEach((button,i) => button.addEventListener('click', () => select(screen,i)));
+for (const film of films) {
+  film.box.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && film.visible && film.player && !reduced.matches) switchFilm(film);
+  });
 }
 const visibility = new IntersectionObserver(entries => {
   for (const entry of entries) {
-    screens.find(s => s.box === entry.target).visible = entry.intersectionRatio >= .55;
+    films.find(f => f.box === entry.target).visible = entry.intersectionRatio >= .55;
   }
-  syncVideo();
+  syncFilms();
 }, {threshold: .55});
-screens.forEach(s => visibility.observe(s.box));
+films.forEach(f => visibility.observe(f.box));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopScore();
-  syncVideo();
+  syncFilms();
 });
 
-window.onYouTubeIframeAPIReady = () => {
-  for (const screen of screens) {
-    const first = screen.choices[screen.selected];
-    screen.player = new YT.Player(screen.box.firstElementChild, {
-      videoId: first.dataset.video,
-      playerVars: {mute: 1, playsinline: 1, rel: 0, start: Number(first.dataset.start)},
-      events: {
-        onReady({target}) {
-          screen.ready = true;
-          target.mute();
-          if (first !== screen.choices[screen.selected]) cue(screen, false);
-          syncVideo();
-        },
-        onStateChange({data,target}) {
-          if (data === YT.PlayerState.PLAYING) {
-            if (!screen.visible || document.hidden) target.pauseVideo();
-            // The initial media load can reset volume. Leave manual unmute alone.
-            if (screen.muteOnStart) target.mute();
-            screen.muteOnStart = false;
+function mountFilm(film) {
+  const {box} = film;
+  new YT.Player(box.firstElementChild, {
+    videoId: box.dataset.video,
+    playerVars: {mute: 1, playsinline: 1, rel: 0, start: Number(box.dataset.start)},
+    events: {
+      onReady({target}) {
+        film.player = target;
+        target.mute();
+        syncFilms();
+      },
+      onStateChange({data, target}) {
+        if (data === YT.PlayerState.PLAYING) {
+          if (!film.visible || document.hidden || (film.auto && active !== film)) return target.pauseVideo();
+          if (film.auto) {
+            target.mute();
+            rotatePreview(film);
           }
-          if (data === YT.PlayerState.ENDED && screen === active && !reduced.matches) {
-            select(screen, (screen.selected + 1) % screen.choices.length);
-          }
+          film.auto = false;
+          switchFilm(film, false);
         }
+        if (data === YT.PlayerState.PAUSED && film === active) clearTimeout(rotation);
+        if (data === YT.PlayerState.ENDED && film === active && !reduced.matches) {
+          const next = nextFilm(film);
+          if (next === film) {
+            target.seekTo(Number(box.dataset.start), true);
+            target.playVideo();
+          }
+          else switchFilm(next || null);
+        }
+      },
+      onError() {
+        if (film === active) active = null;
+        film.player = null;
+        fallback(box);
+        syncFilms();
       }
-    });
-  }
+    }
+  });
+}
+window.onYouTubeIframeAPIReady = () => {
+  new YT.Player(toccata.firstElementChild, {
+    videoId: toccata.dataset.video,
+    playerVars: {playsinline: 1, rel: 0, start: Number(toccata.dataset.start), end: 192},
+    events: {
+      onReady({target}) { recital = target; playAndante(); },
+      onAutoplayBlocked() { if (!excerpt.hidden) i18n.set(hint, 'press play on the video'); },
+      onStateChange({data, target}) {
+        if (data === YT.PlayerState.PLAYING) {
+          if (excerpt.hidden || document.hidden) return target.pauseVideo();
+          updateHint();
+        }
+        if (data === YT.PlayerState.ENDED && !excerpt.hidden) stopScore();
+      },
+      onError() { recital = null; fallback(toccata); }
+    }
+  });
+  const nearby = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      nearby.unobserve(entry.target);
+      mountFilm(films.find(f => f.box === entry.target));
+    }
+  }, {rootMargin: '480px 0px'});
+  films.forEach(f => nearby.observe(f.box));
 };
 const api = document.createElement('script');
 api.src = 'https://www.youtube.com/iframe_api';
-api.onerror = () => screens.forEach(fallback);
+api.onerror = () => document.querySelectorAll('.screen').forEach(fallback);
 document.head.append(api);

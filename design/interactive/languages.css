@@ -1,0 +1,37 @@
+.languages{display:inline-flex;align-items:center;gap:2px;color:inherit;pointer-events:auto;position:relative;z-index:3;white-space:nowrap}
+.languages button{cursor:pointer;position:relative;background:none;border:0;padding:0 6px;color:inherit;min-width:32px;height:34px;
+  font:600 12px/1 ui-monospace,monospace;opacity:.62;letter-spacing:0;border-radius:0}
+.languages button:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1}
+.languages button::after{content:"";position:absolute;bottom:3px;left:17%;right:17%;height:1px;background:currentColor;transform:scaleX(0)}
+.languages button[aria-pressed=true]::after{transform:scaleX(1)}
+.languages button:focus-visible{outline:1px solid currentColor;outline-offset:0}
+@media(prefers-reduced-motion:no-preference){.languages button::after{transition:transform .22s}}
+.stage header{top:max(4px,calc(4svh - 17px));z-index:2}
+.stage header>span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.stage .languages>span{margin-right:4px}
+.stage .languages button span:first-child{display:none}
+@media(max-width:850px){
+  .stage .languages button span:first-child{display:inline}
+  .stage .languages button span:last-child{display:none}
+}
+.page[id]{scroll-margin-top:110px}
+.stage header[inert] .languages{pointer-events:none}
+body>.languages{position:fixed;right:4vw;top:2svh}
+main>.languages{float:right;margin-top:-6px}
+html:lang(zh) :is(.stage nav,.contents) a{line-height:1.08;letter-spacing:-.035em;font-size:min(21vw,26svh)}
+html:lang(zh) :is(.chapter h2,.chapter h3,.cinema h2,#scores,.selector button,.research-link span,#caption,.intro,.comparison h2){letter-spacing:0;line-height:1.25}
+html:lang(zh) :is(#caption,.cinema h2,#scores,.scores a){font-style:normal}
+html:lang(zh) .selector button{font-size:clamp(16px,1.5vw,25px)}
+html:lang(id) :is(.stage nav,.contents) a,html:lang(id) .chapter h2{font-size:min(13.6vw,28svh)}
+html:lang(id) main>.back~h1{font-size:min(8.5vw,100px)}
+html:lang(zh) main>.back~h1{letter-spacing:-.02em;line-height:1.14}
+@media(max-width:650px){
+  .stage header>span:nth-child(2){display:none}
+  .stage .languages>span{font-size:10px}
+  .languages{gap:0}
+  .languages button{font-size:11px;padding:0 4px;min-width:30px}
+  html:lang(id) .selector button{font-size:3.25vw}
+  html:lang(zh) .selector button{font-size:4vw}
+  header:has(.logo){flex-wrap:wrap}
+  header:has(.logo) nav{width:100%;justify-content:center}
+}

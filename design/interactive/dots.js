@@ -134,7 +134,7 @@ function select(i){
   if(i===selected)return;
   selected=i;
   lid.hidden=selected!==0 || progress>.15;
-  caption.textContent=captions[i];
+  i18n.set(caption, captions[i]);
   caption.href=destinations[i];
   buttons.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
 }
@@ -198,7 +198,7 @@ function onScroll(){
   const disappear=clamp(progress*2.1);
   nameplate.style.opacity=1-disappear;
   caption.style.opacity=selector.style.opacity=heading.style.opacity=1-clamp(progress*4);
-  caption.inert=selector.inert=progress>.22;
+  heading.inert=caption.inert=selector.inert=progress>.22;
   lid.hidden=selected!==0 || progress>.15;
   lid.style.opacity=1-clamp(progress*7);
   const rise=clamp((progress-.44)/.54);

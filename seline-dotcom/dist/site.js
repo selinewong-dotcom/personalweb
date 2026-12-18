@@ -44,19 +44,19 @@ function playNote(frequency) {
 function renderPiano(parent) {
   const keyboard = document.createElement('div');
   keyboard.className = 'keys';
-  keyboard.setAttribute('aria-label','Playable piano');
+  keyboard.setAttribute('aria-label',i18n.translate('Playable piano'));
   const frequencies = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
   frequencies.forEach((value,i) => {
     const key = document.createElement('button');
     key.textContent = 'CDEFGABC'[i];
-    key.setAttribute('aria-label','Play '+key.textContent+(i===7?'5':'4'));
+    key.setAttribute('aria-label',i18n.translate('Play')+' '+key.textContent+(i===7?'5':'4'));
     key.addEventListener('click',()=>playNote(value));
     keyboard.append(key);
   });
   parent.append(keyboard);
 }
 function openStory(id) {
-  const [title, copy] = stories[id];
+  const [title, copy] = stories[id].map(i18n.translate);
   document.getElementById('story-title').textContent = title;
   document.getElementById('story-copy').textContent = copy;
   const extra = document.getElementById('story-extra');
@@ -69,7 +69,8 @@ function openStory(id) {
       science:['#tools','Open toolbox'], fund:['#work','See my work'],
       president:['#work','See my work'],dotcom:['https://github.com/selinewong-dotcom','Visit my GitHub']
     };
-    [link.href, link.textContent] = links[id];
+    link.href = links[id][0];
+    link.textContent = i18n.translate(links[id][1]);
     extra.append(link);
   }
   dialog.showModal();

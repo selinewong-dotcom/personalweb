@@ -222,7 +222,7 @@ canvas.addEventListener('click',event=>{
   if(i>=0)showStory(i);
 });
 function add(tag,copy,cls){
-  const el=document.createElement(tag);el.textContent=copy;if(cls)el.className=cls;panel.append(el);return el;
+  const el=document.createElement(tag);el.textContent=i18n.translate(copy);if(cls)el.className=cls;panel.append(el);return el;
 }
 function resetPanel(){stopHover();panel.replaceChildren();}
 function showStory(i){
@@ -231,7 +231,7 @@ function showStory(i){
     add('p','I performed here as a concert pianist. Play a note.');
     const keys=add('div','','notes');
     [261.63,293.66,329.63,349.23,392,440,493.88,523.25].forEach((hz,index)=>{
-      const b=document.createElement('button');b.textContent='CDEFGABC'[index];b.setAttribute('aria-label','Play '+b.textContent+(index===7?'5':'4'));keys.append(b);b.onclick=()=>playTone(hz);
+      const b=document.createElement('button');b.textContent='CDEFGABC'[index];b.setAttribute('aria-label',i18n.translate('Play')+' '+b.textContent+(index===7?'5':'4'));keys.append(b);b.onclick=()=>playTone(hz);
     });
   }else if(i===1){add('p','As president of Durham Women in Tech, I worked with Jane Street and Accenture on sponsorship. Event turnout grew by 35%.');}
   else if(i===2){
@@ -239,7 +239,7 @@ function showStory(i){
     research.href = 'research/index.html';
     add('p','Follow Raven’s first simulated trade.');const amounts=['378 RED','363 BLUE','349 GREEN','420 RED'];
     const output=add('output',amounts[0],'trade'),b=add('button','Make the first swap','action');let n=0;
-    b.onclick=()=>{n=(n+1)%4;output.textContent=amounts[n];b.textContent=['Make the first swap','Make the second swap','Make the last swap','Replay · gain of 42 RED'][n];};
+    b.onclick=()=>{n=(n+1)%4;output.textContent=amounts[n];b.textContent=i18n.translate(['Make the first swap','Make the second swap','Make the last swap','Replay · gain of 42 RED'][n]);};
   }else{add('p','I raised 5,000 for Durham University Women in Tech.');}
   dialog.showModal();
 }

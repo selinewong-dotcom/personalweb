@@ -37,12 +37,12 @@ function animate() {
   if (!clip.paused && !clip.ended) animation = requestAnimationFrame(animate);
 }
 clip.addEventListener('play', () => {
-  play.textContent = 'Pause clip';
+  i18n.set(play, 'Pause clip');
   cancelAnimationFrame(animation);
   animate();
 });
 clip.addEventListener('pause', () => {
-  play.textContent = clip.ended ? 'Replay clip' : 'Play clip';
+  i18n.set(play, clip.ended ? 'Replay clip' : 'Play clip');
   cancelAnimationFrame(animation);
   draw();
 });
@@ -54,7 +54,7 @@ scrub.addEventListener('input', () => {
 play.addEventListener('click', async () => {
   if (!clip.paused) return clip.pause();
   try { await clip.play(); }
-  catch { notice.textContent = 'The clip could not play. Try refreshing the page.'; }
+  catch { i18n.set(notice, 'The clip could not play. Try refreshing the page.'); }
 });
 new ResizeObserver(() => {
   const size = Math.max(1, Math.round(mesh.clientWidth * Math.min(devicePixelRatio, 2)));
@@ -70,7 +70,7 @@ async function loadShape() {
     clip.controls = false;
     document.querySelector('.controls').hidden = false;
   } catch {
-    notice.textContent = 'The face drawing could not load. Refresh to try again.';
+    i18n.set(notice, 'The face drawing could not load. Refresh to try again.');
   }
 }
 loadShape();
